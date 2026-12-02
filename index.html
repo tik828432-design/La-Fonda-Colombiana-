@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>La Fonda Colombiana RP</title>
+<style>
+:root{--gold:#ffc400;--gold2:#e5a900;--bg:#070707;--panel:#111114;--muted:#c5c5c5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.topbar{height:86px;position:sticky;top:0;z-index:20;background:rgba(5,5,7,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,196,0,.22);display:flex;align-items:center;justify-content:space-between;padding:8px clamp(16px,4vw,56px)}
+.brand{display:flex;align-items:center;gap:12px;min-width:220px}.brand img{width:66px;height:66px;object-fit:contain}.brand-name{font-weight:900;line-height:1.05;font-size:19px}.brand-name span{display:block;color:var(--gold)}
+nav{display:flex;align-items:center;gap:clamp(14px,2.8vw,38px)}nav a{font-size:14px;color:#e8e8e8;padding:32px 0;position:relative}nav a:hover,nav a.active{color:var(--gold)}nav a.active:after{content:"";height:3px;background:var(--gold);position:absolute;bottom:17px;left:0;right:0;border-radius:3px}
+.gold-btn,.outline-btn{border:0;border-radius:14px;padding:14px 22px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:.2s}.gold-btn{background:var(--gold);color:#090909;box-shadow:0 5px 24px #ffc40038}.gold-btn:hover{background:#ffda43;transform:translateY(-2px)}.outline-btn{background:#09090bd9;color:white;border:1px solid #aaa}.outline-btn:hover{border-color:var(--gold);color:var(--gold)}
+.menu-btn{display:none;background:none;border:1px solid #444;color:white;border-radius:10px;padding:9px 12px}
+.hero{min-height:610px;position:relative;display:flex;align-items:center;overflow:hidden;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.5) 54%,rgba(0,0,0,.35)),url('assets/ciudad-atardecer.jpg') center 54%/cover}
+.hero:after{content:"";position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.hero-inner{width:min(1240px,92%);margin:auto;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:30px;padding:55px 0 95px;position:relative;z-index:1}
+.kicker{display:inline-block;background:var(--gold);color:#080808;font-weight:900;padding:7px 13px;border-radius:6px;letter-spacing:.4px;margin-bottom:16px}
+h1{font-size:clamp(44px,6.2vw,82px);line-height:.94;letter-spacing:-3px;margin:0 0 22px;font-weight:1000;text-transform:uppercase;text-shadow:0 5px 22px #000}.h1-gold{color:var(--gold);font-style:italic}.hero-copy p{font-size:18px;line-height:1.45;max-width:510px;color:#eee;margin:0 0 28px}.actions{display:flex;flex-wrap:wrap;gap:14px}.hero-logo{width:min(100%,470px);justify-self:center;filter:drop-shadow(0 18px 30px #000b)}
+.stats{width:min(1040px,90%);margin:-55px auto 50px;position:relative;z-index:3;background:rgba(12,12,15,.92);border:1px solid #ffffff12;border-radius:22px;display:grid;grid-template-columns:repeat(3,1fr);padding:20px 10px;box-shadow:0 15px 40px #0009}.stat{display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 15px}.stat+.stat{border-left:1px solid #ffffff1a}.stat-icon{font-size:30px;color:var(--gold)}.stat small{display:block;color:#ddd;font-size:12px;margin-bottom:3px}.stat strong{font-size:20px}
+.section{width:min(1200px,92%);margin:0 auto;padding:24px 0 72px}.section-title{text-align:center;margin:0 0 30px;font-size:clamp(25px,3vw,34px);font-weight:950;text-transform:uppercase}.section-title span{color:var(--gold)}.features{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}.feature{background:linear-gradient(145deg,#151518,#09090b);border:1px solid #ffffff20;border-radius:16px;padding:25px 18px;text-align:center;min-height:145px;box-shadow:0 8px 22px #0007}.feature .ico{font-size:32px;color:var(--gold);margin-bottom:12px}.feature h3{margin:0 0 8px;font-size:16px}.feature p{margin:0;color:#ccc;font-size:13px;line-height:1.4}
+.join{min-height:230px;background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.3)),url('assets/bandera-colombia.jpg') center 47%/cover;display:flex;align-items:center}.join-inner{width:min(1200px,92%);margin:auto;padding:42px 0}.join h2{font-size:clamp(30px,4vw,43px);margin:0 0 8px;text-transform:uppercase}.join p{margin:0 0 20px;color:#eee}
+footer{border-top:3px solid var(--gold);background:#08080a;padding:24px clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:20px}.footer-brand{display:flex;align-items:center;gap:10px;font-weight:900}.footer-brand img{width:54px;height:54px;object-fit:contain}.footer-brand span{color:var(--gold)}.social{text-align:center;color:#ddd;font-size:13px}.social a{display:inline-flex;margin:9px 5px 0;border:1px solid #333;border-radius:50%;width:34px;height:34px;align-items:center;justify-content:center}.tagline{text-align:right;font-style:italic;color:#eee;font-size:13px}.tagline span{color:var(--gold)}
+.modal-backdrop{position:fixed;inset:0;background:#000c;z-index:50;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}.modal{width:min(440px,100%);background:#111115;border:1px solid #765d10;border-radius:18px;padding:28px;box-shadow:0 20px 80px #000}.modal h2{margin:0 0 10px}.modal p{color:#ccc;line-height:1.5}.modal .gold-btn{width:100%;margin-top:10px}.close{float:right;background:none;border:0;color:#aaa;font-size:24px}
+.notice{font-size:12px;color:#aaa;margin-top:14px}
+@media(max-width:850px){.topbar{height:74px}.brand img{width:54px;height:54px}.brand-name{font-size:16px}nav{display:none;position:absolute;top:74px;left:0;right:0;background:#09090bf7;padding:12px 22px 22px;flex-direction:column;align-items:stretch;gap:0;border-bottom:1px solid #765d10}nav.open{display:flex}nav a{padding:14px 4px}nav a.active:after{display:none}.menu-btn{display:block}.topbar>.gold-btn{padding:11px 14px}.hero-inner{grid-template-columns:1fr;text-align:center;padding:58px 0 85px}.hero-copy p{margin-left:auto;margin-right:auto}.actions{justify-content:center}.hero-logo{width:min(75%,330px);grid-row:1}.features{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.brand{min-width:0;gap:7px}.brand img{width:46px;height:46px}.brand-name{font-size:13px}.topbar>.gold-btn{font-size:12px;padding:10px}.hero{min-height:660px}.hero-inner{gap:10px}.hero-logo{width:68%}h1{font-size:47px;letter-spacing:-2px}.hero-copy p{font-size:15px}.stats{grid-template-columns:1fr;margin-top:-42px;padding:8px 14px}.stat{justify-content:flex-start;padding:12px 18px}.stat+.stat{border-left:0;border-top:1px solid #ffffff1a}.features{grid-template-columns:1fr 1fr;gap:10px}.feature{padding:20px 10px;min-height:150px}.feature h3{font-size:14px}.feature p{font-size:12px}.join{min-height:250px}footer{flex-direction:column;text-align:center}.tagline{text-align:center}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#inicio" aria-label="La Fonda Colombiana RP">
+    <img src="assets/logo-la-fonda.png" alt="Logo La Fonda Colombiana RP">
+    <div class="brand-name">LA FONDA<span>COLOMBIANA RP</span></div>
+  </a>
+  <button class="menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button>
+  <nav id="nav">
+    <a class="active" href="#inicio">⌂ &nbsp;Inicio</a>
+    <a href="#comunidad">♟ &nbsp;Comunidad</a>
+    <a href="#normas">▤ &nbsp;Normas</a>
+    <a href="#tienda">🛒 &nbsp;Tienda</a>
+    <a href="#discord">◉ &nbsp;Discord</a>
+  </nav>
+  <button class="gold-btn" id="enterBtn">◉ &nbsp; Entrar</button>
+</header>
+<main>
+<section class="hero" id="inicio">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="kicker">BIENVENIDO A</span>
+      <h1>LA FONDA<br><span class="h1-gold">COLOMBIANA</span> RP</h1>
+      <p>Una experiencia de roleplay única, con una comunidad activa, un mapa increíble y muchas historias por vivir.</p>
+      <div class="actions">
+        <button class="gold-btn" id="connectBtn">▶ &nbsp; Conéctate Ahora</button>
+        <a class="outline-btn" href="#discord">◉ &nbsp; Nuestro Discord</a>
+      </div>
+    </div>
+    <img class="hero-logo" src="assets/logo-la-fonda.png" alt="Emblema oficial de La Fonda Colombiana RP">
+  </div>
+</section>
+<div class="stats" aria-label="Estadísticas de la comunidad">
+  <div class="stat"><span class="stat-icon">♟</span><div><small>Jugadores en línea</small><strong>Comunidad RP</strong></div></div>
+  <div class="stat"><span class="stat-icon">▦</span><div><small>Servidor desde</small><strong>2025</strong></div></div>
+  <div class="stat"><span class="stat-icon">♟</span><div><small>Comunidad</small><strong>Colombiana</strong></div></div>
+</div>
+<section class="section" id="comunidad">
+  <h2 class="section-title">¿POR QUÉ JUGAR EN<br><span>LA FONDA COLOMBIANA RP?</span></h2>
+  <div class="features">
+    <article class="feature"><div class="ico">▣</div><h3>Roleplay Realista</h3><p>Vive una experiencia de rol única y profesional.</p></article>
+    <article class="feature"><div class="ico">♦</div><h3>Ciudad Increíble</h3><p>Explora un mundo lleno de posibilidades.</p></article>
+    <article class="feature"><div class="ico">♟</div><h3>Comunidad Activa</h3><p>Únete a una comunidad siempre en crecimiento.</p></article>
+    <article class="feature"><div class="ico">♧</div><h3>Soporte 24/7</h3><p>Siempre estamos para ayudarte.</p></article>
+  </div>
+</section>
+<section class="join" id="normas">
+  <div class="join-inner">
+    <h2>¡SÉ PARTE DE ESTA<br>GRAN FAMILIA!</h2>
+    <p>La Fonda Colombiana RP te espera.</p>
+    <button class="gold-btn" id="joinBtn">Entrar al servidor &nbsp; ➜</button>
+  </div>
+</section>
+</main>
+<footer id="discord">
+  <div class="footer-brand"><img src="assets/logo-la-fonda.png" alt=""><div>LA FONDA<br><span>COLOMBIANA RP</span></div></div>
+  <div class="social">Síguenos en nuestras redes<br><a href="#discord" aria-label="Discord">◉</a><a href="#discord" aria-label="YouTube">▶</a><a href="#discord" aria-label="TikTok">♪</a></div>
+  <div class="tagline">La Fonda Colombiana RP<br><span>Más que un servidor... una familia</span></div>
+</footer>
+<div class="modal-backdrop" id="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="close" id="closeModal" aria-label="Cerrar">×</button>
+    <h2 id="modalTitle">Acceso a La Fonda</h2>
+    <p>Próximamente podrás vincular tus cuentas de Discord y Roblox para acceder a los paneles autorizados de la comunidad.</p>
+    <button class="gold-btn" id="modalOk">Entendido</button>
+    <div class="notice">La autenticación se conectará en la siguiente fase. Esta vista todavía no inicia sesión.</div>
+  </div>
+</div>
+<script>
+const nav=document.getElementById('nav'),menuBtn=document.getElementById('menuBtn');
+menuBtn.addEventListener('click',()=>nav.classList.toggle('open'));
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+const modal=document.getElementById('modal');
+['enterBtn','connectBtn','joinBtn'].forEach(id=>document.getElementById(id).addEventListener('click',()=>modal.classList.add('show')));
+document.getElementById('closeModal').addEventListener('click',()=>modal.classList.remove('show'));
+document.getElementById('modalOk').addEventListener('click',()=>modal.classList.remove('show'));
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
+</script>
+</body>
+</html>
