@@ -91,9 +91,9 @@ footer{border-top:3px solid var(--gold);background:#08080a;padding:24px clamp(16
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button class="close" id="closeModal" aria-label="Cerrar">×</button>
     <h2 id="modalTitle">Acceso a La Fonda</h2>
-    <p>Próximamente podrás vincular tus cuentas de Discord y Roblox para acceder a los paneles autorizados de la comunidad.</p>
+    <p>Vincula tu cuenta de Discord para continuar con la verificación de acceso.</p>
     <button class="gold-btn" id="modalOk">Entendido</button>
-    <div class="notice">La autenticación se conectará en la siguiente fase. Esta vista todavía no inicia sesión.</div>
+    <div class="notice">Los paneles permanecerán bloqueados hasta verificar Discord y vincular Roblox.</div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -102,79 +102,169 @@ const SUPABASE_URL = 'https://lropfbykvzieaeguwhzn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4SSuguECve8-imse6veRkQ_4Pw2yRkc';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-const nav=document.getElementById('nav'),menuBtn=document.getElementById('menuBtn');
-menuBtn.addEventListener('click',()=>nav.classList.toggle('open'));
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+const nav = document.getElementById('nav');
+const menuBtn = document.getElementById('menuBtn');
+menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
 
-const modal=document.getElementById('modal');
-const modalTitle=document.getElementById('modalTitle');
-const modalText=modal.querySelector('p');
-const modalOk=document.getElementById('modalOk');
-const notice=modal.querySelector('.notice');
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalText = modal.querySelector('p');
+const modalOk = document.getElementById('modalOk');
+const notice = modal.querySelector('.notice');
 
-function showModal(title,message,buttonText='Entendido'){
-  modalTitle.textContent=title;
-  modalText.textContent=message;
-  modalOk.textContent=buttonText;
+let modalAction = null;
+let checkingMembership = false;
+
+function showModal(title, message, buttonText = 'Entendido', action = null, note = '') {
+  modalTitle.textContent = title;
+  modalText.textContent = message;
+  modalOk.textContent = buttonText;
+  modalAction = action;
+  notice.textContent = note || 'Los paneles permanecerán bloqueados hasta verificar Discord y vincular Roblox.';
   modal.classList.add('show');
 }
 
-async function startDiscordLogin(){
+async function startDiscordLogin() {
   const { error } = await supabaseClient.auth.signInWithOAuth({
     provider: 'discord',
-    options: {
-      redirectTo: window.location.origin
-    }
+    options: { redirectTo: window.location.origin }
   });
-  if(error) showModal('No se pudo iniciar sesión', error.message, 'Cerrar');
+  if (error) showModal('No se pudo iniciar sesión', error.message);
 }
 
-async function handleAccessClick(){
+async function verifyDiscordMembership() {
+  if (checkingMembership) return;
+  checkingMembership = true;
+  modalOk.disabled = true;
+  modalOk.textContent = 'Verificando...';
+
+  try {
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError || !sessionData.session) {
+      showModal('Sesión no disponible', 'Tu sesión de Discord ya no está activa. Vuelve a iniciar sesión.');
+      return;
+    }
+
+    const session = sessionData.session;
+    const { data, error } = await supabaseClient.functions.invoke('clever-processor', {
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        apikey: SUPABASE_PUBLISHABLE_KEY
+      },
+      body: {}
+    });
+
+    if (error) {
+      console.error('Error verificando Discord:', error);
+      showModal(
+        'No se pudo verificar',
+        'La función de Supabase no respondió correctamente. Revisa que clever-processor esté publicada y que tenga el secreto DISCORD_BOT_TOKEN.',
+        'Cerrar',
+        null,
+        'No se habilitó ningún panel. Puedes volver a intentarlo.'
+      );
+      return;
+    }
+
+    if (data?.verified === true && data?.member === true) {
+      showModal(
+        'Discord verificado',
+        '¡Excelente! Tu cuenta pertenece al Discord oficial de La Fonda. Ahora el siguiente paso es vincular tu cuenta de Roblox.',
+        'Entendido',
+        null,
+        'Discord verificado. Los paneles siguen bloqueados hasta completar la vinculación de Roblox.'
+      );
+      return;
+    }
+
+    showModal(
+      'Membresía no verificada',
+      data?.message || data?.error || 'No pudimos confirmar que pertenezcas al Discord oficial de La Fonda.',
+      'Cerrar',
+      null,
+      'Si acabas de entrar al servidor, confirma que estás usando la cuenta correcta de Discord e inténtalo de nuevo.'
+    );
+  } catch (error) {
+    console.error(error);
+    showModal('Error de conexión', 'Ocurrió un problema al consultar la verificación de Discord. Inténtalo nuevamente.');
+  } finally {
+    checkingMembership = false;
+    modalOk.disabled = false;
+    if (modalOk.textContent === 'Verificando...') modalOk.textContent = 'Continuar';
+  }
+}
+
+async function handleAccessClick() {
   const { data, error } = await supabaseClient.auth.getSession();
-  if(error){
+  if (error) {
     showModal('Error de sesión', error.message);
     return;
   }
-  if(data.session){
+
+  if (data.session) {
     const user = data.session.user;
     const discordName = user.user_metadata?.full_name ||
-                        user.user_metadata?.name ||
-                        user.user_metadata?.preferred_username ||
-                        'tu cuenta de Discord';
+      user.user_metadata?.name ||
+      user.user_metadata?.preferred_username ||
+      'tu cuenta de Discord';
+
     showModal(
       'Discord conectado',
-      'Sesión iniciada como ' + discordName + '. El siguiente paso será comprobar desde el servidor que perteneces al Discord oficial y luego vincular Roblox.',
-      'Continuar'
+      'Sesión iniciada como ' + discordName + '. Pulsa Continuar para comprobar si perteneces al Discord oficial de La Fonda.',
+      'Continuar',
+      verifyDiscordMembership,
+      'Todavía no se han habilitado los paneles. Primero verificaremos tu membresía y luego vincularemos Roblox.'
     );
-    notice.textContent = 'La sesión está iniciada, pero todavía no se han habilitado los paneles ni verificado la membresía del servidor.';
     return;
   }
+
   await startDiscordLogin();
 }
 
-['enterBtn','connectBtn','joinBtn'].forEach(id=>{
-  document.getElementById(id).addEventListener('click',handleAccessClick);
+['enterBtn', 'connectBtn', 'joinBtn'].forEach(id => {
+  document.getElementById(id).addEventListener('click', handleAccessClick);
 });
 
-document.getElementById('closeModal').addEventListener('click',()=>modal.classList.remove('show'));
-modalOk.addEventListener('click',()=>modal.classList.remove('show'));
-modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
+document.getElementById('closeModal').addEventListener('click', () => {
+  modal.classList.remove('show');
+  modalAction = null;
+});
 
-supabaseClient.auth.onAuthStateChange((event, session)=>{
-  if(event === 'SIGNED_IN' && session){
+modalOk.addEventListener('click', async () => {
+  if (modalAction) {
+    const action = modalAction;
+    modalAction = null;
+    await action();
+  } else {
+    modal.classList.remove('show');
+  }
+});
+
+modal.addEventListener('click', e => {
+  if (e.target === modal) {
+    modal.classList.remove('show');
+    modalAction = null;
+  }
+});
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_IN' && session) {
     const user = session.user;
     const discordName = user.user_metadata?.full_name ||
-                        user.user_metadata?.name ||
-                        user.user_metadata?.preferred_username ||
-                        'tu cuenta de Discord';
+      user.user_metadata?.name ||
+      user.user_metadata?.preferred_username ||
+      'tu cuenta de Discord';
+
     showModal(
       'Discord conectado',
-      'Bienvenido, ' + discordName + '. Tu cuenta inició sesión correctamente. Ahora falta verificar tu pertenencia al servidor de La Fonda y vincular Roblox.',
-      'Entendido'
+      'Bienvenido, ' + discordName + '. Tu cuenta inició sesión correctamente. Pulsa Continuar para comprobar tu pertenencia al servidor de La Fonda.',
+      'Continuar',
+      verifyDiscordMembership,
+      'La autenticación funcionó. Los paneles siguen bloqueados hasta verificar Discord y vincular Roblox.'
     );
-    notice.textContent = 'Inicio de sesión confirmado. El acceso a los paneles sigue bloqueado hasta completar las verificaciones.';
   }
 });
 </script>
 </body>
-  </html>
+</html>
