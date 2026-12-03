@@ -265,6 +265,296 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
     );
   }
 });
+// La Fonda Colombiana RP — Discord + Roblox OAuth linking
+// Reemplaza el contenido del <script> final de index.html por este código.
+// No contiene Client Secret: las credenciales de Roblox permanecen en Supabase.
+
+const SUPABASE_URL = 'https://lropfbykvzieaeguwhzn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4SSuguECve8-imse6veRkQ_4Pw2yRkc';
+const ROBLOX_PROVIDER = 'custom:roblox';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const nav = document.getElementById('nav');
+const menuBtn = document.getElementById('menuBtn');
+menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalText = modal.querySelector('p');
+const modalOk = document.getElementById('modalOk');
+const notice = modal.querySelector('.notice');
+
+let modalAction = null;
+let checkingMembership = false;
+let linkingRoblox = false;
+
+function showModal(title, message, buttonText = 'Entendido', action = null, note = '') {
+  modalTitle.textContent = title;
+  modalText.textContent = message;
+  modalOk.textContent = buttonText;
+  modalOk.disabled = false;
+  modalAction = action;
+  notice.textContent = note || 'Los paneles permanecerán bloqueados hasta verificar Discord y vincular Roblox.';
+  modal.classList.add('show');
+}
+
+async function startDiscordLogin() {
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: 'discord',
+    options: { redirectTo: window.location.origin }
+  });
+  if (error) showModal('No se pudo iniciar sesión', error.message);
+}
+
+async function getRobloxIdentity() {
+  const { data, error } = await supabaseClient.auth.getUserIdentities();
+  if (error) throw error;
+  const identities = data?.identities || [];
+  return identities.find(identity =>
+    identity.provider === ROBLOX_PROVIDER ||
+    identity.provider === 'roblox'
+  ) || null;
+}
+
+function getRobloxDisplayName(identity) {
+  const info = identity?.identity_data || {};
+  return info.preferred_username || info.nickname || info.name || 'Cuenta de Roblox vinculada';
+}
+
+async function startRobloxLink() {
+  if (linkingRoblox) return;
+  linkingRoblox = true;
+  modalOk.disabled = true;
+  modalOk.textContent = 'Abriendo Roblox...';
+
+  try {
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError || !sessionData.session) {
+      showModal('Sesión no disponible', 'Primero debes iniciar sesión con Discord.');
+      return;
+    }
+
+    const existing = await getRobloxIdentity();
+    if (existing) {
+      showRobloxLinked(existing);
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.linkIdentity({
+      provider: ROBLOX_PROVIDER,
+      options: {
+        redirectTo: window.location.origin,
+        scopes: 'openid profile'
+      }
+    });
+
+    if (error) {
+      console.error('Error iniciando vinculación Roblox:', error);
+      showModal(
+        'No se pudo abrir Roblox',
+        error.message,
+        'Cerrar',
+        null,
+        'Comprueba que custom:roblox esté habilitado en Supabase y que Manual Linking esté activado.'
+      );
+    }
+  } catch (error) {
+    console.error(error);
+    showModal('Error al revisar Roblox', error.message || 'No pudimos consultar las identidades vinculadas.');
+  } finally {
+    linkingRoblox = false;
+    if (modalOk.textContent === 'Abriendo Roblox...') {
+      modalOk.disabled = false;
+      modalOk.textContent = 'Vincular Roblox';
+    }
+  }
+}
+
+function showRobloxLinked(identity) {
+  const username = getRobloxDisplayName(identity);
+  showModal(
+    'Roblox vinculado',
+    'La cuenta de Roblox ' + username + ' quedó vinculada a tu sesión de Discord.',
+    'Entendido',
+    null,
+    'Discord y Roblox están vinculados. Los paneles siguen bloqueados hasta terminar la autorización y validación desde el servidor.'
+  );
+}
+
+async function verifyDiscordMembership() {
+  if (checkingMembership) return false;
+  checkingMembership = true;
+  modalOk.disabled = true;
+  modalOk.textContent = 'Verificando...';
+
+  try {
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError || !sessionData.session) {
+      showModal('Sesión no disponible', 'Tu sesión de Discord ya no está activa. Vuelve a iniciar sesión.');
+      return false;
+    }
+
+    const session = sessionData.session;
+    const { data, error } = await supabaseClient.functions.invoke('clever-processor', {
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        apikey: SUPABASE_PUBLISHABLE_KEY
+      },
+      body: {}
+    });
+
+    if (error) {
+      console.error('Error verificando Discord:', error);
+      showModal(
+        'No se pudo verificar',
+        'La función de Supabase no respondió correctamente. Revisa que clever-processor esté publicada y configurada con DISCORD_BOT_TOKEN.',
+        'Cerrar',
+        null,
+        'No se habilitó ningún panel. Puedes volver a intentarlo.'
+      );
+      return false;
+    }
+
+    if (data?.verified === true && data?.member === true) {
+      let identity = null;
+      try {
+        identity = await getRobloxIdentity();
+      } catch (identityError) {
+        console.error('No se pudieron consultar identidades:', identityError);
+      }
+
+      if (identity) {
+        showRobloxLinked(identity);
+      } else {
+        showModal(
+          'Discord verificado',
+          '¡Excelente! Tu cuenta pertenece al Discord oficial de La Fonda. Ahora vincula tu cuenta de Roblox.',
+          'Vincular Roblox',
+          startRobloxLink,
+          'Todavía no se han habilitado los paneles. Falta vincular Roblox y completar la validación final del servidor.'
+        );
+      }
+      return true;
+    }
+
+    showModal(
+      'Membresía no verificada',
+      data?.message || data?.error || 'No pudimos confirmar que pertenezcas al Discord oficial de La Fonda.',
+      'Cerrar',
+      null,
+      'Confirma que estás usando la cuenta correcta de Discord e inténtalo de nuevo.'
+    );
+    return false;
+  } catch (error) {
+    console.error(error);
+    showModal('Error de conexión', 'Ocurrió un problema al consultar la verificación de Discord. Inténtalo nuevamente.');
+    return false;
+  } finally {
+    checkingMembership = false;
+    if (modalOk.textContent === 'Verificando...') {
+      modalOk.disabled = false;
+      modalOk.textContent = 'Continuar';
+    }
+  }
+}
+
+async function handleAccessClick() {
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    showModal('Error de sesión', error.message);
+    return;
+  }
+
+  if (data.session) {
+    const user = data.session.user;
+    const discordName = user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.user_metadata?.preferred_username ||
+      'tu cuenta de Discord';
+
+    showModal(
+      'Discord conectado',
+      'Sesión iniciada como ' + discordName + '. Pulsa Continuar para comprobar si perteneces al Discord oficial de La Fonda.',
+      'Continuar',
+      verifyDiscordMembership,
+      'Primero verificaremos tu membresía y luego comprobaremos la vinculación de Roblox.'
+    );
+    return;
+  }
+
+  await startDiscordLogin();
+}
+
+['enterBtn', 'connectBtn', 'joinBtn'].forEach(id => {
+  document.getElementById(id).addEventListener('click', handleAccessClick);
+});
+
+document.getElementById('closeModal').addEventListener('click', () => {
+  modal.classList.remove('show');
+  modalAction = null;
+});
+
+modalOk.addEventListener('click', async () => {
+  if (modalAction) {
+    const action = modalAction;
+    modalAction = null;
+    await action();
+  } else {
+    modal.classList.remove('show');
+  }
+});
+
+modal.addEventListener('click', e => {
+  if (e.target === modal) {
+    modal.classList.remove('show');
+    modalAction = null;
+  }
+});
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_IN' && session) {
+    const user = session.user;
+    const discordName = user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.user_metadata?.preferred_username ||
+      'tu cuenta de Discord';
+
+    showModal(
+      'Discord conectado',
+      'Bienvenido, ' + discordName + '. Tu cuenta inició sesión correctamente. Pulsa Continuar para comprobar tu pertenencia al servidor de La Fonda.',
+      'Continuar',
+      verifyDiscordMembership,
+      'La autenticación funcionó. Los paneles siguen bloqueados hasta verificar Discord y vincular Roblox.'
+    );
+  }
+});
+
+// Tras volver del consentimiento de Roblox, Supabase restaura la sesión y la identidad.
+// Solo mostramos el resultado; la autorización definitiva de paneles seguirá en backend.
+(async function checkRobloxReturn() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('error')) {
+    showModal(
+      'Autorización de Roblox cancelada',
+      params.get('error_description') || params.get('error') || 'No se completó la autorización de Roblox.'
+    );
+    return;
+  }
+
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    if (!sessionData.session) return;
+
+    const identity = await getRobloxIdentity();
+    if (identity) {
+      showRobloxLinked(identity);
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+    }
+  } catch (error) {
+    console.warn('Aún no se pudo confirmar la identidad Roblox:', error);
+  }
+})();
 </script>
 </body>
 </html>
