@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>La Fonda Colombiana RP</title>
+<style>
+:root{--gold:#ffc400;--gold2:#e5a900;--bg:#070707;--panel:#111114;--muted:#c5c5c5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.topbar{height:86px;position:sticky;top:0;z-index:20;background:rgba(5,5,7,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,196,0,.22);display:flex;align-items:center;justify-content:space-between;padding:8px clamp(16px,4vw,56px)}
+.brand{display:flex;align-items:center;gap:12px;min-width:220px}.brand img{width:66px;height:66px;object-fit:contain}.brand-name{font-weight:900;line-height:1.05;font-size:19px}.brand-name span{display:block;color:var(--gold)}
+nav{display:flex;align-items:center;gap:clamp(14px,2.8vw,38px)}nav a{font-size:14px;color:#e8e8e8;padding:32px 0;position:relative}nav a:hover,nav a.active{color:var(--gold)}nav a.active:after{content:"";height:3px;background:var(--gold);position:absolute;bottom:17px;left:0;right:0;border-radius:3px}
+.gold-btn,.outline-btn{border:0;border-radius:14px;padding:14px 22px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:.2s}.gold-btn{background:var(--gold);color:#090909;box-shadow:0 5px 24px #ffc40038}.gold-btn:hover{background:#ffda43;transform:translateY(-2px)}.outline-btn{background:#09090bd9;color:white;border:1px solid #aaa}.outline-btn:hover{border-color:var(--gold);color:var(--gold)}
+.menu-btn{display:none;background:none;border:1px solid #444;color:white;border-radius:10px;padding:9px 12px}
+.hero{min-height:610px;position:relative;display:flex;align-items:center;overflow:hidden;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.5) 54%,rgba(0,0,0,.35)),url('assets/ciudad-atardecer.jpg') center 54%/cover}
+.hero:after{content:"";position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.hero-inner{width:min(1240px,92%);margin:auto;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:30px;padding:55px 0 95px;position:relative;z-index:1}
+.kicker{display:inline-block;background:var(--gold);color:#080808;font-weight:900;padding:7px 13px;border-radius:6px;letter-spacing:.4px;margin-bottom:16px}
+h1{font-size:clamp(44px,6.2vw,82px);line-height:.94;letter-spacing:-3px;margin:0 0 22px;font-weight:1000;text-transform:uppercase;text-shadow:0 5px 22px #000}.h1-gold{color:var(--gold);font-style:italic}.hero-copy p{font-size:18px;line-height:1.45;max-width:510px;color:#eee;margin:0 0 28px}.actions{display:flex;flex-wrap:wrap;gap:14px}.hero-logo{width:min(100%,470px);justify-self:center;filter:drop-shadow(0 18px 30px #000b)}
+.stats{width:min(1040px,90%);margin:-55px auto 50px;position:relative;z-index:3;background:rgba(12,12,15,.92);border:1px solid #ffffff12;border-radius:22px;display:grid;grid-template-columns:repeat(3,1fr);padding:20px 10px;box-shadow:0 15px 40px #0009}.stat{display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 15px}.stat+.stat{border-left:1px solid #ffffff1a}.stat-icon{font-size:30px;color:var(--gold)}.stat small{display:block;color:#ddd;font-size:12px;margin-bottom:3px}.stat strong{font-size:20px}
+.section{width:min(1200px,92%);margin:0 auto;padding:24px 0 72px}.section-title{text-align:center;margin:0 0 30px;font-size:clamp(25px,3vw,34px);font-weight:950;text-transform:uppercase}.section-title span{color:var(--gold)}.features{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}.feature{background:linear-gradient(145deg,#151518,#09090b);border:1px solid #ffffff20;border-radius:16px;padding:25px 18px;text-align:center;min-height:145px;box-shadow:0 8px 22px #0007}.feature .ico{font-size:32px;color:var(--gold);margin-bottom:12px}.feature h3{margin:0 0 8px;font-size:16px}.feature p{margin:0;color:#ccc;font-size:13px;line-height:1.4}
+.join{min-height:230px;background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.3)),url('assets/bandera-colombia.jpg') center 47%/cover;display:flex;align-items:center}.join-inner{width:min(1200px,92%);margin:auto;padding:42px 0}.join h2{font-size:clamp(30px,4vw,43px);margin:0 0 8px;text-transform:uppercase}.join p{margin:0 0 20px;color:#eee}
+footer{border-top:3px solid var(--gold);background:#08080a;padding:24px clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:20px}.footer-brand{display:flex;align-items:center;gap:10px;font-weight:900}.footer-brand img{width:54px;height:54px;object-fit:contain}.footer-brand span{color:var(--gold)}.social{text-align:center;color:#ddd;font-size:13px}.social a{display:inline-flex;margin:9px 5px 0;border:1px solid #333;border-radius:50%;width:34px;height:34px;align-items:center;justify-content:center}.tagline{text-align:right;font-style:italic;color:#eee;font-size:13px}.tagline span{color:var(--gold)}
+.modal-backdrop{position:fixed;inset:0;background:#000c;z-index:50;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}.modal{width:min(440px,100%);background:#111115;border:1px solid #765d10;border-radius:18px;padding:28px;box-shadow:0 20px 80px #000}.modal h2{margin:0 0 10px}.modal p{color:#ccc;line-height:1.5}.modal .gold-btn{width:100%;margin-top:10px}.close{float:right;background:none;border:0;color:#aaa;font-size:24px}
+.notice{font-size:12px;color:#aaa;margin-top:14px}
+@media(max-width:850px){.topbar{height:74px}.brand img{width:54px;height:54px}.brand-name{font-size:16px}nav{display:none;position:absolute;top:74px;left:0;right:0;background:#09090bf7;padding:12px 22px 22px;flex-direction:column;align-items:stretch;gap:0;border-bottom:1px solid #765d10}nav.open{display:flex}nav a{padding:14px 4px}nav a.active:after{display:none}.menu-btn{display:block}.topbar>.gold-btn{padding:11px 14px}.hero-inner{grid-template-columns:1fr;text-align:center;padding:58px 0 85px}.hero-copy p{margin-left:auto;margin-right:auto}.actions{justify-content:center}.hero-logo{width:min(75%,330px);grid-row:1}.features{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.brand{min-width:0;gap:7px}.brand img{width:46px;height:46px}.brand-name{font-size:13px}.topbar>.gold-btn{font-size:12px;padding:10px}.hero{min-height:660px}.hero-inner{gap:10px}.hero-logo{width:68%}h1{font-size:47px;letter-spacing:-2px}.hero-copy p{font-size:15px}.stats{grid-template-columns:1fr;margin-top:-42px;padding:8px 14px}.stat{justify-content:flex-start;padding:12px 18px}.stat+.stat{border-left:0;border-top:1px solid #ffffff1a}.features{grid-template-columns:1fr 1fr;gap:10px}.feature{padding:20px 10px;min-height:150px}.feature h3{font-size:14px}.feature p{font-size:12px}.join{min-height:250px}footer{flex-direction:column;text-align:center}.tagline{text-align:center}}
+
+.top-actions{display:flex;align-items:center;gap:10px}.admin-entry{background:#171b16;color:#d6ff9b;border:1px solid #587b35;box-shadow:none}.admin-entry[hidden]{display:none!important}
+.admin-backdrop{position:fixed;inset:0;z-index:80;background:#000e;display:none;align-items:center;justify-content:center;padding:16px}.admin-backdrop.show{display:flex}.admin-shell{width:min(1180px,100%);height:min(850px,94vh);background:#0c0e0d;border:1px solid #40532c;border-radius:18px;box-shadow:0 24px 90px #000;display:flex;flex-direction:column;overflow:hidden}.admin-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #ffffff18;background:linear-gradient(100deg,#11170f,#0b0c0b)}.admin-kicker{font-size:10px;letter-spacing:2px;color:#b3d77c;font-weight:900}.admin-head h2{margin:6px 0 3px;font-size:25px}.admin-head p,.admin-toolbar p{margin:0;color:#9da39b;font-size:13px}.admin-close{border:0;background:#222;color:#eee;border-radius:10px;font-size:28px;width:42px;height:42px}.admin-layout{display:grid;grid-template-columns:255px 1fr;min-height:0;flex:1}.admin-side{padding:16px 12px;background:#090b09;border-right:1px solid #ffffff14;display:flex;flex-direction:column;gap:7px}.admin-tab{background:transparent;color:#c9d0c5;border:1px solid transparent;text-align:left;padding:13px 12px;border-radius:10px;font-size:14px;display:flex;gap:10px;align-items:center}.admin-tab:hover,.admin-tab.active{background:#172014;border-color:#40532c;color:#d6ff9b}.admin-tab.pending{opacity:.45;cursor:not-allowed;font-size:12px}.admin-main{padding:22px;overflow:auto}.admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}.admin-toolbar h3{margin:0 0 5px;font-size:21px}.admin-toolbar .gold-btn{padding:10px 15px}.admin-status{padding:12px 14px;background:#121712;border:1px solid #263a20;border-radius:10px;color:#b8d69b;font-size:13px;margin-bottom:15px}.admin-status.error{color:#ffb3a9;border-color:#63352e;background:#1b100f}.admin-list{display:grid;gap:10px}.admin-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px;background:#131614;border:1px solid #ffffff15;border-radius:11px}.admin-row-main{min-width:0}.admin-row strong{display:block;overflow-wrap:anywhere}.admin-row small{display:block;color:#9da39b;margin-top:5px;overflow-wrap:anywhere}.admin-row-actions{display:flex;gap:7px;flex-shrink:0}.mini-btn{border:1px solid #4a5544;background:#202720;color:#e5f4dc;padding:8px 10px;border-radius:8px}.mini-btn.delete{border-color:#663c36;color:#ffb9ae;background:#251412}.admin-editor{margin-top:18px;padding:18px;background:#111512;border:1px solid #40532c;border-radius:12px}.admin-editor h4{margin:0 0 15px;font-size:17px}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.admin-field{display:grid;gap:6px;margin-bottom:12px}.admin-field.full{grid-column:1/-1}.admin-field label{font-size:12px;color:#b9c4b2}.admin-field input,.admin-field textarea,.admin-field select{width:100%;background:#080b08;color:white;border:1px solid #394438;border-radius:8px;padding:11px;font:inherit}.admin-field textarea{min-height:100px;resize:vertical}.editor-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}.admin-foot{padding:12px 20px;border-top:1px solid #ffffff14;color:#828b7d;font-size:11px;text-align:center}.empty-state{padding:35px 15px;text-align:center;color:#9da39b;border:1px dashed #394438;border-radius:12px}.admin-entry{white-space:nowrap}
+@media(max-width:850px){.top-actions{gap:6px}.admin-entry{font-size:11px;padding:10px}.admin-layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}.admin-side{display:flex;flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid #ffffff14;padding:9px}.admin-tab{white-space:nowrap;font-size:12px;padding:10px}.admin-tab.pending{display:none}.admin-main{padding:15px}.admin-shell{height:96vh}.admin-head{padding:15px}.admin-head h2{font-size:21px}}
+@media(max-width:540px){.topbar>.gold-btn{font-size:11px}.top-actions .admin-entry{max-width:112px;white-space:normal;line-height:1.15}.admin-toolbar{align-items:flex-start}.admin-toolbar h3{font-size:18px}.admin-row{align-items:flex-start;flex-direction:column}.admin-row-actions{width:100%}.admin-row-actions button{flex:1}.field-grid{grid-template-columns:1fr}.admin-field.full{grid-column:auto}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#inicio" aria-label="La Fonda Colombiana RP">
+    <img src="assets/logo-la-fonda.png" alt="Logo La Fonda Colombiana RP">
+    <div class="brand-name">LA FONDA<span>COLOMBIANA RP</span></div>
+  </a>
+  <button class="menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button>
+  <nav id="nav">
+    <a class="active" href="#inicio">⌂ &nbsp;Inicio</a>
+    <a href="#comunidad">♟ &nbsp;Comunidad</a>
+    <a href="#normas">▤ &nbsp;Normas</a>
+    <a href="#tienda">🛒 &nbsp;Tienda</a>
+    <a href="#discord">◉ &nbsp;Discord</a>
+  </nav>
+  <div class="top-actions"><button class="gold-btn admin-entry" id="adminEntry" type="button">⚙ Panel administrativo</button><button class="gold-btn" id="enterBtn">◉ &nbsp; Entrar</button></div>
+</header>
+<main>
+<section class="hero" id="inicio">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="kicker">BIENVENIDO A</span>
+      <h1>LA FONDA<br><span class="h1-gold">COLOMBIANA</span> RP</h1>
+      <p>Una experiencia de roleplay única, con una comunidad activa, un mapa increíble y muchas historias por vivir.</p>
+      <div class="actions">
+        <button class="gold-btn" id="connectBtn">▶ &nbsp; Conéctate Ahora</button>
+        <a class="outline-btn" href="#discord">◉ &nbsp; Nuestro Discord</a>
+      </div>
+    </div>
+    <img class="hero-logo" src="assets/logo-la-fonda.png" alt="Emblema oficial de La Fonda Colombiana RP">
+  </div>
+</section>
+<div class="stats" aria-label="Estadísticas de la comunidad">
+  <div class="stat"><span class="stat-icon">♟</span><div><small>Jugadores en línea</small><strong>Comunidad RP</strong></div></div>
+  <div class="stat"><span class="stat-icon">▦</span><div><small>Servidor desde</small><strong>2025</strong></div></div>
+  <div class="stat"><span class="stat-icon">♟</span><div><small>Comunidad</small><strong>Colombiana</strong></div></div>
+</div>
+<section class="section" id="comunidad">
+  <h2 class="section-title">¿POR QUÉ JUGAR EN<br><span>LA FONDA COLOMBIANA RP?</span></h2>
+  <div class="features">
+    <article class="feature"><div class="ico">▣</div><h3>Roleplay Realista</h3><p>Vive una experiencia de rol única y profesional.</p></article>
+    <article class="feature"><div class="ico">♦</div><h3>Ciudad Increíble</h3><p>Explora un mundo lleno de posibilidades.</p></article>
+    <article class="feature"><div class="ico">♟</div><h3>Comunidad Activa</h3><p>Únete a una comunidad siempre en crecimiento.</p></article>
+    <article class="feature"><div class="ico">♧</div><h3>Soporte 24/7</h3><p>Siempre estamos para ayudarte.</p></article>
+  </div>
+</section>
+<section class="join" id="normas">
+  <div class="join-inner">
+    <h2>¡SÉ PARTE DE ESTA<br>GRAN FAMILIA!</h2>
+    <p>La Fonda Colombiana RP te espera.</p>
+    <button class="gold-btn" id="joinBtn">Entrar al servidor &nbsp; ➜</button>
+  </div>
+</section>
+</main>
+<footer id="discord">
+  <div class="footer-brand"><img src="assets/logo-la-fonda.png" alt=""><div>LA FONDA<br><span>COLOMBIANA RP</span></div></div>
+  <div class="social">Síguenos en nuestras redes<br><a href="#discord" aria-label="Discord">◉</a><a href="#discord" aria-label="YouTube">▶</a><a href="#discord" aria-label="TikTok">♪</a></div>
+  <div class="tagline">La Fonda Colombiana RP<br><span>Más que un servidor... una familia</span></div>
+</footer>
+<div class="modal-backdrop" id="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="close" id="closeModal" aria-label="Cerrar">×</button>
+    <h2 id="modalTitle">Acceso a La Fonda</h2>
+    <p>Vincula tu cuenta de Discord para continuar con la verificación de acceso.</p>
+    <button class="gold-btn" id="modalOk">Entendido</button>
+    <div class="notice">Los paneles permanecerán bloqueados hasta verificar Discord y vincular Roblox.</div>
+  </div>
+</div>
+<div class="admin-backdrop" id="adminBackdrop" aria-hidden="true">
+  <section class="admin-shell" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <header class="admin-head"><div><span class="admin-kicker">LA FONDA COLOMBIANA RP</span><h2 id="adminTitle">Panel administrativo</h2><p>Centro de control de la comunidad</p></div><button class="admin-close" id="adminClose" aria-label="Cerrar panel">×</button></header>
+    <div class="admin-layout">
+      <aside class="admin-side" id="adminTabs">
+        <button class="admin-tab active" data-module="content">✎ <span>Textos y contenido</span></button>
+        <button class="admin-tab" data-module="assets">▧ <span>Imágenes y diseños</span></button>
+        <button class="admin-tab" data-module="economy">＄ <span>Economía y precios</span></button>
+        <button class="admin-tab" data-module="settings">⚙ <span>Configuración general</span></button>
+        <button class="admin-tab pending" data-module="permissions" disabled>♙ <span>Usuarios y permisos · En preparación</span></button>
+      </aside>
+      <main class="admin-main"><div class="admin-toolbar"><div><h3 id="moduleTitle">Textos y contenido</h3><p id="moduleDescription">Administra los textos publicados en la página.</p></div><button class="gold-btn" id="adminAdd">＋ Agregar</button></div>
+        <div class="admin-status" id="adminStatus">Conectando con el servidor seguro…</div>
+        <div class="admin-list" id="adminList"></div>
+        <form class="admin-editor" id="adminEditor" hidden>
+          <h4 id="editorTitle">Nuevo registro</h4><div id="editorFields"></div>
+          <div class="editor-actions"><button type="button" class="outline-btn" id="editorCancel">Cancelar</button><button type="submit" class="gold-btn" id="editorSave">Guardar cambios</button></div>
+        </form>
+      </main>
+    </div>
+    <footer class="admin-foot">Acceso restringido · Los permisos se verifican en Supabase, no en el navegador.</footer>
+  </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+
+const SUPABASE_URL = 'https://lropfbykvzieaeguwhzn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4SSuguECve8-imse6veRkQ_4Pw2yRkc';
+const ROBLOX_PROVIDER = 'custom:roblox';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const $ = (id) => document.getElementById(id);
+const nav = $('nav');
+const menuBtn = $('menuBtn');
+const modal = $('modal');
+const modalTitle = $('modalTitle');
+const modalText = modal.querySelector('p');
+const modalOk = $('modalOk');
+const notice = modal.querySelector('.notice');
+
+let modalAction = null;
+let checkingMembership = false;
+let linkingRoblox = false;
+
+if (menuBtn && nav) {
+  menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+}
+
+function showModal(title, message, buttonText = 'Entendido', action = null, note = '') {
+  modalTitle.textContent = title;
+  modalText.textContent = message;
+  modalOk.textContent = buttonText;
+  modalOk.disabled = false;
+  modalAction = action;
+  notice.textContent = note || 'Los paneles permanecerán bloqueados hasta verificar Discord y vincular Roblox.';
+  modal.classList.add('show');
+}
+
+function closeModal() {
+  modal.classList.remove('show');
+  modalAction = null;
+}
+
+async function startDiscordLogin() {
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: 'discord',
+    options: { redirectTo: window.location.origin }
+  });
+  if (error) showModal('No se pudo iniciar sesión', error.message);
+}
+
+async function getRobloxIdentity() {
+  const { data, error } = await supabaseClient.auth.getUserIdentities();
+  if (error) throw error;
+  const identities = data?.identities || [];
+  return identities.find(identity =>
+    identity.provider === ROBLOX_PROVIDER || identity.provider === 'roblox'
+  ) || null;
+}
+
+function getRobloxDisplayName(identity) {
+  const info = identity?.identity_data || {};
+  return info.preferred_username || info.nickname || info.name || 'Cuenta de Roblox vinculada';
+}
+
+function showRobloxLinked(identity) {
+  const username = getRobloxDisplayName(identity);
+  showModal(
+    'Roblox vinculado',
+    'La cuenta de Roblox ' + username + ' quedó vinculada a tu sesión.',
+    'Entendido',
+    null,
+    'Discord y Roblox aparecen vinculados. Los paneles siguen bloqueados hasta completar la autorización y validación desde el servidor.'
+  );
+}
+
+async function startRobloxLink() {
+  if (linkingRoblox) return;
+  linkingRoblox = true;
+  modalOk.disabled = true;
+  modalOk.textContent = 'Abriendo Roblox...';
+
+  try {
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session) {
+      showModal('Sesión no disponible', 'Primero debes iniciar sesión con Discord.');
+      return;
+    }
+
+    const existing = await getRobloxIdentity();
+    if (existing) {
+      showRobloxLinked(existing);
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.linkIdentity({
+      provider: ROBLOX_PROVIDER,
+      options: {
+        redirectTo: window.location.origin,
+        scopes: 'openid profile'
+      }
+    });
+
+    if (error) {
+      console.error('Error iniciando vinculación Roblox:', error);
+      showModal(
+        'No se pudo abrir Roblox',
+        error.message,
+        'Cerrar',
+        null,
+        'Comprueba que el proveedor custom:roblox esté configurado en Supabase y que la vinculación manual esté habilitada.'
+      );
+    }
+  } catch (error) {
+    console.error(error);
+    showModal('Error al revisar Roblox', error.message || 'No pudimos consultar las identidades vinculadas.');
+  } finally {
+    linkingRoblox = false;
+    if (modalOk.textContent === 'Abriendo Roblox...') {
+      modalOk.disabled = false;
+      modalOk.textContent = 'Vincular Roblox';
+    }
+  }
+}
+
+async function verifyDiscordMembership() {
+  if (checkingMembership) return false;
+  checkingMembership = true;
+  modalOk.disabled = true;
+  modalOk.textContent = 'Verificando...';
+
+  try {
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session) {
+      showModal('Sesión no disponible', 'Tu sesión de Discord ya no está activa. Vuelve a iniciar sesión.');
+      return false;
+    }
+
+    const session = sessionData.session;
+    const { data, error } = await supabaseClient.functions.invoke('clever-processor', {
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        apikey: SUPABASE_PUBLISHABLE_KEY
+      },
+      body: {}
+    });
+
+    if (error) {
+      console.error('Error verificando Discord:', error);
+      showModal(
+        'No se pudo verificar',
+        'La función de Supabase no respondió correctamente. Revisa que clever-processor esté publicada y configurada con DISCORD_BOT_TOKEN.',
+        'Cerrar',
+        null,
+        'No se habilitó ningún panel. Puedes volver a intentarlo.'
+      );
+      return false;
+    }
+
+    if (data?.verified === true && data?.member === true) {
+      let identity = null;
+      try { identity = await getRobloxIdentity(); }
+      catch (identityError) { console.warn('No se pudo consultar Roblox:', identityError); }
+
+      if (identity) {
+        showRobloxLinked(identity);
+      } else {
+        showModal(
+          'Discord verificado',
+          '¡Excelente! Tu cuenta pertenece al Discord oficial de La Fonda. Ahora vincula tu cuenta de Roblox.',
+          'Vincular Roblox',
+          startRobloxLink,
+          'Los paneles siguen bloqueados hasta vincular Roblox y completar la validación final del servidor.'
+        );
+      }
+      return true;
+    }
+
+    showModal(
+      'Membresía no verificada',
+      data?.message || data?.error || 'No pudimos confirmar que pertenezcas al Discord oficial de La Fonda.',
+      'Cerrar',
+      null,
+      'Confirma que estás usando la cuenta correcta de Discord e inténtalo de nuevo.'
+    );
+    return false;
+  } catch (error) {
+    console.error(error);
+    showModal('Error de conexión', error.message || 'Ocurrió un problema al consultar la verificación de Discord.');
+    return false;
+  } finally {
+    checkingMembership = false;
+    if (modalOk.textContent === 'Verificando...') {
+      modalOk.disabled = false;
+      modalOk.textContent = 'Continuar';
+    }
+  }
+}
+
+async function handleAccessClick() {
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+
+    if (data.session) {
+      const user = data.session.user;
+      const discordName = user.user_metadata?.full_name ||
+        user.user_metadata?.name ||
+        user.user_metadata?.preferred_username || 'tu cuenta de Discord';
+
+      showModal(
+        'Discord conectado',
+        'Sesión iniciada como ' + discordName + '. Pulsa Continuar para comprobar si perteneces al Discord oficial de La Fonda.',
+        'Continuar',
+        verifyDiscordMembership,
+        'Primero verificaremos tu membresía y luego comprobaremos la vinculación de Roblox.'
+      );
+      return;
+    }
+
+    await startDiscordLogin();
+  } catch (error) {
+    console.error(error);
+    showModal('Error de sesión', error.message || 'No pudimos consultar tu sesión. Inténtalo nuevamente.');
+  }
+}
+
+['enterBtn', 'connectBtn', 'joinBtn'].forEach(id => {
+  const button = $(id);
+  if (button) button.addEventListener('click', handleAccessClick);
+});
+
+$('closeModal').addEventListener('click', closeModal);
+
+modalOk.addEventListener('click', async () => {
+  if (modalAction) {
+    const action = modalAction;
+    modalAction = null;
+    await action();
+  } else {
+    closeModal();
+  }
+});
+
+modal.addEventListener('click', event => {
+  if (event.target === modal) closeModal();
+});
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_IN' && session) {
+    const user = session.user;
+    const discordName = user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.user_metadata?.preferred_username || 'tu cuenta de Discord';
+
+    showModal(
+      'Discord conectado',
+      'Bienvenido, ' + discordName + '. Tu cuenta inició sesión correctamente. Pulsa Continuar para comprobar tu pertenencia al servidor de La Fonda.',
+      'Continuar',
+      verifyDiscordMembership,
+      'La autenticación funcionó. Los paneles siguen bloqueados hasta verificar Discord y vincular Roblox.'
+    );
+  }
+});
+
+// Comprueba si el usuario regresó del consentimiento de Roblox.
+(async function checkRobloxReturn() {
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.has('error')) {
+    showModal(
+      'Autorización cancelada',
+      params.get('error_description') || params.get('error') || 'No se completó la autorización.'
+    );
+    return;
+  }
+
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    if (!sessionData.session) return;
+
+    const identity = await getRobloxIdentity();
+    if (identity) {
+      showRobloxLinked(identity);
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+    }
+  } catch (error) {
+    console.warn('Aún no se pudo confirmar la identidad Roblox:', error);
+  }
+})();
+
+// ================= PANEL ADMINISTRATIVO =================
+const adminEntry = $('adminEntry');
+const adminBackdrop = $('adminBackdrop');
+const adminStatus = $('adminStatus');
+const adminList = $('adminList');
+const adminEditor = $('adminEditor');
+const editorFields = $('editorFields');
+const adminState = { module: 'content', rows: [], editing: null, verified: false };
+const MODULES = {
+  content: { title:'Textos y contenido', desc:'Administra los textos publicados en la página.', get:'get_content', save:'save_content', del:'delete_content', fields:[['content_key','Clave','text',true],['title','Título','text'],['content','Contenido','textarea']] },
+  assets: { title:'Imágenes y diseños', desc:'Gestiona las imágenes y recursos gráficos del sitio.', get:'get_assets', save:'save_asset', del:'delete_asset', fields:[['asset_key','Clave del recurso','text',true],['asset_url','URL de la imagen','url',true],['description','Descripción','textarea']] },
+  economy: { title:'Economía y precios', desc:'Edita los artículos y sus precios publicados.', get:'get_economy', save:'save_economy', del:'delete_economy', fields:[['item_key','Clave del artículo','text',true],['item_name','Nombre','text',true],['price','Precio','number',true],['active','Activo','select',true]] },
+  settings: { title:'Configuración general', desc:'Administra los valores generales del sitio.', get:'get_settings', save:'save_setting', del:'delete_setting', fields:[['setting_key','Clave de configuración','text',true],['setting_value','Valor (JSON o texto)','textarea'],['is_public','Visible públicamente','select',true]] }
+};
+function setAdminStatus(message, error=false){adminStatus.textContent=message;adminStatus.classList.toggle('error',error)}
+function unwrapRows(result){const d=result?.data; if(Array.isArray(d))return d; if(Array.isArray(d?.data))return d.data; if(Array.isArray(d?.items))return d.items; if(Array.isArray(d?.rows))return d.rows; return []}
+async function adminRequest(action,data={}){
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData.session)throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+  const {data:result,error}=await supabaseClient.functions.invoke('admin-api',{headers:{Authorization:`Bearer ${sessionData.session.access_token}`,apikey:SUPABASE_PUBLISHABLE_KEY},body:{action,data}});
+  if(error)throw error;
+  if(result?.success===false)throw new Error(result.message||result.error||'El servidor rechazó la operación.');
+  return result;
+}
+async function verifyAdminAccess(){
+  try{
+    const {data:sessionData}=await supabaseClient.auth.getSession();
+    if(!sessionData.session)return false;
+    const identity=await getRobloxIdentity();
+    if(!identity)return false;
+    const result=await adminRequest('get_content',{});
+    if(result?.success===true){adminState.verified=true;return true;}
+    adminState.verified=false;return false;
+  }catch(error){console.info('La sesión no tiene acceso administrativo:',error.message);adminState.verified=false;return false;}
+}
+async function loadAdminModule(moduleName){
+  if(!adminState.verified)throw new Error('No se ha validado el permiso administrativo.');
+  if(!MODULES[moduleName]){setAdminStatus('Este módulo todavía no está habilitado desde el servidor.',true);return;}
+  adminState.module=moduleName;adminState.editing=null;adminEditor.hidden=true;
+  document.querySelectorAll('.admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.module===moduleName));
+  const config=MODULES[moduleName];$('moduleTitle').textContent=config.title;$('moduleDescription').textContent=config.desc;
+  $('adminAdd').hidden=false;setAdminStatus('Cargando información…');adminList.innerHTML='';
+  try{
+    const result=await adminRequest(config.get,{});
+    adminState.rows=unwrapRows(result);
+    renderAdminRows();setAdminStatus(`${adminState.rows.length} registro(s) cargado(s).`);
+  }catch(error){adminState.rows=[];renderAdminRows();setAdminStatus(error.message||'No se pudo cargar este módulo.',true);}
+}
+function rowKey(row){return row.content_key||row.asset_key||row.item_key||row.setting_key||row.id||''}
+function renderAdminRows(){
+  adminList.innerHTML='';
+  if(!adminState.rows.length){adminList.innerHTML='<div class="empty-state">Todavía no hay registros en este módulo.</div>';return;}
+  const config=MODULES[adminState.module];
+  adminState.rows.forEach(row=>{
+    const card=document.createElement('article');card.className='admin-row';
+    const main=document.createElement('div');main.className='admin-row-main';
+    const title=row.title||row.item_name||row.description||row.asset_key||row.setting_key||row.content_key||row.item_key||'Registro';
+    const sub=row.content||row.asset_url||('Precio: '+(row.price??'—'))||row.setting_key||'';
+    const strong=document.createElement('strong');strong.textContent=title;
+    const small=document.createElement('small');small.textContent=String(sub||rowKey(row));main.append(strong,small);
+    const actions=document.createElement('div');actions.className='admin-row-actions';
+    const edit=document.createElement('button');edit.className='mini-btn';edit.textContent='Editar';edit.addEventListener('click',()=>openEditor(row));
+    const del=document.createElement('button');del.className='mini-btn delete';del.textContent='Eliminar';del.addEventListener('click',()=>deleteAdminRow(row));
+    actions.append(edit,del);card.append(main,actions);adminList.append(card);
+  });
+}
+function makeField(field,value){
+  const [key,label,type,required]=field;const wrap=document.createElement('div');wrap.className='admin-field'+(type==='textarea'?' full':'');
+  const lab=document.createElement('label');lab.textContent=label;lab.htmlFor='field_'+key;wrap.append(lab);
+  let input;
+  if(type==='textarea'){input=document.createElement('textarea');input.value=value==null?'':(typeof value==='object'?JSON.stringify(value,null,2):String(value));}
+  else if(type==='select'){input=document.createElement('select');[['true','Sí'],['false','No']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;input.append(o)});input.value=String(value??(key==='active'||key==='is_public'))}
+  else{input=document.createElement('input');input.type=type;input.value=value??'';}
+  input.id='field_'+key;input.name=key;if(required)input.required=true;wrap.append(input);return wrap;
+}
+function openEditor(row=null){
+  adminState.editing=row;const config=MODULES[adminState.module];$('editorTitle').textContent=row?'Editar registro':'Nuevo registro';editorFields.innerHTML='';
+  const grid=document.createElement('div');grid.className='field-grid';
+  config.fields.forEach(field=>grid.append(makeField(field,row?.[field[0]])));
+  editorFields.append(grid);adminEditor.hidden=false;adminEditor.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function parseSettingValue(value){try{return JSON.parse(value)}catch{return value}}
+adminEditor.addEventListener('submit',async event=>{
+  event.preventDefault();const config=MODULES[adminState.module];const payload={};
+  config.fields.forEach(([key])=>{const el=adminEditor.elements[key];if(el){let value=el.value;if(el.type==='number')value=Number(value);if(el.tagName==='SELECT')value=value==='true';if(key==='setting_value')value=parseSettingValue(value);payload[key]=value;}});
+  if(adminState.editing?.id)payload.id=adminState.editing.id;
+  setAdminStatus('Guardando en el servidor…');$('editorSave').disabled=true;
+  try{await adminRequest(config.save,payload);adminEditor.hidden=true;await loadAdminModule(adminState.module);setAdminStatus('Cambios guardados correctamente.');}
+  catch(error){setAdminStatus(error.message||'No se pudieron guardar los cambios.',true);}
+  finally{$('editorSave').disabled=false;}
+});
+async function deleteAdminRow(row){
+  const config=MODULES[adminState.module];const key=rowKey(row);if(!confirm(`¿Seguro que deseas eliminar «${key}»?`))return;
+  try{setAdminStatus('Eliminando registro…');await adminRequest(config.del,{id:row.id,[adminState.module==='content'?'content_key':adminState.module==='assets'?'asset_key':adminState.module==='economy'?'item_key':'setting_key']:key});await loadAdminModule(adminState.module);setAdminStatus('Registro eliminado.');}
+  catch(error){setAdminStatus(error.message||'No se pudo eliminar el registro.',true);}
+}
+$('adminAdd').addEventListener('click',()=>openEditor());$('editorCancel').addEventListener('click',()=>{adminEditor.hidden=true;adminState.editing=null;});
+$('adminTabs').addEventListener('click',event=>{const btn=event.target.closest('[data-module]');if(!btn||btn.disabled)return;loadAdminModule(btn.dataset.module);});
+adminEntry.addEventListener('click',async()=>{
+  adminEntry.disabled=true;
+  try{
+    const allowed=await verifyAdminAccess();
+    if(!allowed){
+      showModal('Acceso administrativo restringido','Para entrar necesitas iniciar sesión con Discord, tener Roblox vinculado y contar con el rol Ejecutivo autorizado en el servidor de La Fonda.');
+      return;
+    }
+    adminBackdrop.classList.add('show');adminBackdrop.setAttribute('aria-hidden','false');
+    await loadAdminModule('content');
+  }finally{adminEntry.disabled=false;}
+});
+function closeAdmin(){adminBackdrop.classList.remove('show');adminBackdrop.setAttribute('aria-hidden','true');}
+$('adminClose').addEventListener('click',closeAdmin);adminBackdrop.addEventListener('click',event=>{if(event.target===adminBackdrop)closeAdmin();});
+window.addEventListener('keydown',event=>{if(event.key==='Escape'){closeAdmin();closeModal();}});
+// Se valida en el servidor cada vez que hay una sesión; el botón solo aparece tras respuesta autorizada.
+supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session){adminState.verified=false;}else if(event==='SIGNED_IN'){setTimeout(verifyAdminAccess,700);}});
+verifyAdminAccess();
+// =============== FIN PANEL ADMINISTRATIVO ===============
+
+</script>
+</body>
+</html>
